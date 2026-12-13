@@ -93,6 +93,10 @@ There is no car. Seat, servo and amplifier are numbers inside the supervisor, an
 QNX 8.0: the processes, their user ids, the kernel-provided identity, the message
 passing, the watchdog timer and every decision.
 
+## Codelab
+
+A 30-minute tutorial that builds the core of this project from zero, with every mistake we made on the way: [codelab/README.md](codelab/README.md).
+
 ## Build and run
 
 QNX SDP 8.0, target x86_64 (QEMU image made with `mkqnximage`).
