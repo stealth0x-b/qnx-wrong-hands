@@ -11,6 +11,22 @@ the sender says about itself: it asks the **QNX kernel** who is on the other end
 the connection. A domain can move only the actuators it owns, and only inside
 their physical envelope.
 
+## Why this matters now (public sources, checked 13 Dec 2026)
+
+- **NHTSA recall 26V691 (Ford 26S77), filed 20 Oct 2026:** on 36,994 Lincoln Navigator
+  vehicles the front passenger seat can move or recline uncommanded through the chauffeur
+  feature of the *rear audio control module*; the remedy disables that feature in software.
+  Report: https://static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V691-7161.pdf
+  (The reported trigger there is phantom touch input, not a hostile module: the point is
+  that an audio module had a path to a seat motor at all.)
+- **CISA advisory ICSA-26-344-03, 10 Dec 2026, Dynon SkyView HDX flight displays:** among
+  the reported flaws, an unauthenticated network console that can disable the safety
+  watchdogs, and no software interlock on the autopilot servo command path; no fix listed.
+  https://www.cisa.gov/news-events/ics-advisories/icsa-26-344-03
+
+Wrong Hands is not a fix for those products. It demonstrates the missing property:
+an actuator, and a watchdog, should answer only to the domain that owns them.
+
 ## The function, in plain words
 
 ```
