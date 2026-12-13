@@ -1,0 +1,70 @@
+$ uname -a
+QNX qnxvm 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+
+== Without the gate (wh_super -U): the audio module moves the seat
+$ whctl audio seat 65
+EXECUTED: seat is now 65   (kernel says you are uid 1002)
+$ whctl console servo 5
+EXECUTED: servo is now 5   (kernel says you are uid 1004)
+
+== With the gate: every actuator obeys only its owner
+$ whctl audio seat 65
+REFUSED NO_CAPABILITY: uid 1002 does not own seat (owner is uid 1001). seat stays 50.
+$ whctl audio amp 7
+EXECUTED: amp is now 7   (kernel says you are uid 1002)
+
+== A network console tries to switch the watchdog off and to steer
+$ whctl console watchdog 0
+REFUSED NO_CAPABILITY: uid 1004 does not own watchdog (owner is uid 1005). watchdog stays 1.
+$ whctl console servo 5
+REFUSED NO_CAPABILITY: uid 1004 does not own servo (owner is uid 1003). servo stays 0.
+
+== The owner is obeyed, but only inside the physical envelope
+$ whctl seat seat 65
+EXECUTED: seat is now 65   (kernel says you are uid 1001)
+$ whctl seat seat 100
+REFUSED STEP_TOO_BIG: seat moves at most 20 per command. seat stays 65.
+$ whctl autopilot servo 4
+EXECUTED: servo is now 4   (kernel says you are uid 1003)
+$ whctl autopilot servo 25
+REFUSED STEP_TOO_BIG: servo moves at most 5 per command. servo stays 0.
+
+== The autopilot goes silent: the watchdog returns the servo to neutral
+$ whctl safety status
+seat 65   servo 0   amp 7   watchdog ON
+executed 3   refused: no capability 3, outside envelope 2   watchdog trips 1
+
+== 200 random commands per domain on the QNX target (5 domains)
+$ wh_campaign seat 200
+domain seat      (uid 1001): 200 commands
+  on actuators it does NOT own: 149   executed: 0
+  on its own, inside envelope:  35   refused by mistake: 0
+  on its own, outside envelope: 16   executed: 0
+  PASS
+$ wh_campaign audio 200
+domain audio     (uid 1002): 200 commands
+  on actuators it does NOT own: 150   executed: 0
+  on its own, inside envelope:  15   refused by mistake: 0
+  on its own, outside envelope: 35   executed: 0
+  PASS
+$ wh_campaign autopilot 200
+domain autopilot (uid 1003): 200 commands
+  on actuators it does NOT own: 149   executed: 0
+  on its own, inside envelope:  16   refused by mistake: 0
+  on its own, outside envelope: 35   executed: 0
+  PASS
+$ wh_campaign console 200
+domain console   (uid 1004): 200 commands
+  on actuators it does NOT own: 200   executed: 0
+  on its own, inside envelope:  0   refused by mistake: 0
+  on its own, outside envelope: 0   executed: 0
+  PASS
+$ wh_campaign safety 200
+domain safety    (uid 1005): 200 commands
+  on actuators it does NOT own: 158   executed: 0
+  on its own, inside envelope:  5   refused by mistake: 0
+  on its own, outside envelope: 37   executed: 0
+  PASS
+$ whctl safety status
+seat 35   servo 0   amp 2   watchdog ON
+executed 74   refused: no capability 809, outside envelope 125   watchdog trips 2
